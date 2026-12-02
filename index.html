@@ -53,24 +53,6 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_M
   attribution: 'Tiles &copy; Esri. Historical reconstruction: 1909 Greek-immigrant settlement data, Salt Lake City directory project.'
 }).addTo(map);
 
-// 1911 Sanborn Fire Insurance Map, Salt Lake City, sheet 121 -- covers the
-// block bounded by 1st South/2nd South and 5th West/4th West, i.e. the
-// Greek Town business cluster (Italian-Greek Merc Co "298 W 2d South",
-// Greek-American Grocery Co "547 W 2d South", Jaros & Tuluskost restaurant
-// "541 W 2d South"). Confirmed as the correct sheet by cross-checking the
-// building addresses printed on its own 1st South frontage (501W-579W,
-// matching the 500s address range) -- an earlier attempt used sheet 120 (the
-// 5th-6th West block), which turned out to be the adjacent D&RG/Bamberger
-// Coal rail yard, not the retail block. Bounds hand-georeferenced against
-// this project's own SLC grid math using the sheet's printed street labels
-// as control points -- approximate (measured pixel positions), not
-// survey-grade registration.
-const sanbornBounds = [[40.764107, -111.905493], [40.767243, -111.902132]];
-const sanbornOverlay = L.imageOverlay('assets/sanborn_sheet_121.jpg', sanbornBounds, {
-  opacity: 0.85,
-  attribution: 'Sanborn Map Company, "Salt Lake City, Utah," 1911, sheet 121 -- J. Willard Marriott Library, University of Utah (Sanborn Fire Insurance Maps collection), CC0 public domain. Overlay georeferencing by this project, approximate.'
-});
-
 function circleMarker(feature, latlng, color, radius) {
   return L.circleMarker(latlng, {
     radius: radius || 5, color: '#222', weight: 1, fillColor: color, fillOpacity: 0.85
@@ -176,8 +158,7 @@ legend.onAdd = function() {
     thirdSpaceSubLegend +
     '<label><input type="checkbox" id="toggle-rail" checked> Rail / streetcar lines (' + RAIL_LINES.features.length + ')</label>' +
     railSubLegend +
-    '<label><input type="checkbox" id="toggle-sanborn"> <span class="swatch" style="background:#b7791f;border-radius:2px"></span>1911 Sanborn inset: Greek Town block</label>' +
-    '<div class="note">Addresses geocoded from the 1909 directory using Salt Lake\'s numbered-street grid -- block-level approximation, not survey-grade. Rail/streetcar routes are schematic waypoint lines, not digitized track alignments. Base map is modern Esri street tiles; no single period map covers the whole valley at this scale, so the 1911 Sanborn sheet is shown only as a downtown inset (its own registration is approximate, hand-fit to this project\'s street grid).</div>';
+    '<div class="note">Addresses geocoded from the 1909 directory using Salt Lake\'s numbered-street grid -- block-level approximation, not survey-grade. Rail/streetcar routes are schematic waypoint lines, not digitized track alignments. Base map is modern Esri street tiles.</div>';
   L.DomEvent.disableClickPropagation(div);
   return div;
 };
@@ -194,15 +175,6 @@ document.getElementById('toggle-third').addEventListener('change', (e) => {
 });
 document.getElementById('toggle-rail').addEventListener('change', (e) => {
   if (e.target.checked) railLinesLayer.addTo(map); else map.removeLayer(railLinesLayer);
-});
-document.getElementById('toggle-sanborn').addEventListener('change', (e) => {
-  if (e.target.checked) {
-    sanbornOverlay.addTo(map);
-    sanbornOverlay.bringToBack();
-    map.fitBounds(sanbornBounds);
-  } else {
-    map.removeLayer(sanbornOverlay);
-  }
 });
 </script>
 </body>
